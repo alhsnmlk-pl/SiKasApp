@@ -4,6 +4,8 @@
  */
 package views;
 
+import models.modelDashboard;
+
 /**
  *
  * @author Al
@@ -15,6 +17,21 @@ public class PanelDashboard extends javax.swing.JPanel {
      */
     public PanelDashboard() {
         initComponents();
+        
+        modelDashboard d = new modelDashboard();
+        d.loadSemua();
+        isiKartu(d);
+    }
+    
+    private String rupiah(int angka) {
+        return "Rp " + String.format("%,d", angka).replace(',', '.');
+    }
+    
+    private void isiKartu(modelDashboard d) {
+        lTotalSaldo.setText(rupiah(d.getSaldo()));
+        lPemasukanBulanIni.setText(rupiah(d.getPemasukanBlnIni()));
+        lPengeluaranBulanIni.setText(rupiah(d.getPengeluaranBlnIni()));
+        lTotalTunggakan.setText(rupiah(d.getTotalTunggakan()));
     }
 
     /**
@@ -39,28 +56,28 @@ public class PanelDashboard extends javax.swing.JPanel {
         jLabel3 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lTotalSaldo = new javax.swing.JLabel();
         pnlPemasukan = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
+        lPemasukanBulanIni = new javax.swing.JLabel();
         pnlPengeluaran = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
         jPanel28 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
-        jLabel19 = new javax.swing.JLabel();
+        lPengeluaranBulanIni = new javax.swing.JLabel();
         pnlTotalTunggakan = new javax.swing.JPanel();
         jPanel36 = new javax.swing.JPanel();
         jPanel37 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
         jPanel38 = new javax.swing.JPanel();
         jLabel21 = new javax.swing.JLabel();
-        jLabel22 = new javax.swing.JLabel();
+        lTotalTunggakan = new javax.swing.JLabel();
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -152,11 +169,11 @@ public class PanelDashboard extends javax.swing.JPanel {
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
         jPanel2.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
-        jLabel5.setText("Rp 2.450.000");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
-        jLabel5.setPreferredSize(new java.awt.Dimension(37, 30));
-        jPanel2.add(jLabel5, java.awt.BorderLayout.PAGE_END);
+        lTotalSaldo.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
+        lTotalSaldo.setText("Rp 2.450.000");
+        lTotalSaldo.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
+        lTotalSaldo.setPreferredSize(new java.awt.Dimension(37, 30));
+        jPanel2.add(lTotalSaldo, java.awt.BorderLayout.PAGE_END);
 
         jPanel9.add(jPanel2, java.awt.BorderLayout.CENTER);
 
@@ -196,11 +213,11 @@ public class PanelDashboard extends javax.swing.JPanel {
         jLabel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
         jPanel7.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
-        jLabel13.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
-        jLabel13.setText("Rp 1.200.000");
-        jLabel13.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
-        jLabel13.setPreferredSize(new java.awt.Dimension(37, 30));
-        jPanel7.add(jLabel13, java.awt.BorderLayout.PAGE_END);
+        lPemasukanBulanIni.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
+        lPemasukanBulanIni.setText("Rp 1.200.000");
+        lPemasukanBulanIni.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
+        lPemasukanBulanIni.setPreferredSize(new java.awt.Dimension(37, 30));
+        jPanel7.add(lPemasukanBulanIni, java.awt.BorderLayout.PAGE_END);
 
         jPanel11.add(jPanel7, java.awt.BorderLayout.CENTER);
 
@@ -240,11 +257,11 @@ public class PanelDashboard extends javax.swing.JPanel {
         jLabel18.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
         jPanel8.add(jLabel18, java.awt.BorderLayout.PAGE_START);
 
-        jLabel19.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
-        jLabel19.setText("Rp 350.000");
-        jLabel19.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
-        jLabel19.setPreferredSize(new java.awt.Dimension(37, 30));
-        jPanel8.add(jLabel19, java.awt.BorderLayout.PAGE_END);
+        lPengeluaranBulanIni.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
+        lPengeluaranBulanIni.setText("Rp 350.000");
+        lPengeluaranBulanIni.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
+        lPengeluaranBulanIni.setPreferredSize(new java.awt.Dimension(37, 30));
+        jPanel8.add(lPengeluaranBulanIni, java.awt.BorderLayout.PAGE_END);
 
         jPanel13.add(jPanel8, java.awt.BorderLayout.CENTER);
 
@@ -284,11 +301,11 @@ public class PanelDashboard extends javax.swing.JPanel {
         jLabel21.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
         jPanel38.add(jLabel21, java.awt.BorderLayout.PAGE_START);
 
-        jLabel22.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
-        jLabel22.setText("Rp 180.000");
-        jLabel22.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
-        jLabel22.setPreferredSize(new java.awt.Dimension(37, 30));
-        jPanel38.add(jLabel22, java.awt.BorderLayout.PAGE_END);
+        lTotalTunggakan.setFont(new java.awt.Font("Plus Jakarta Text", 1, 12)); // NOI18N
+        lTotalTunggakan.setText("Rp 180.000");
+        lTotalTunggakan.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
+        lTotalTunggakan.setPreferredSize(new java.awt.Dimension(37, 30));
+        jPanel38.add(lTotalTunggakan, java.awt.BorderLayout.PAGE_END);
 
         jPanel36.add(jPanel38, java.awt.BorderLayout.CENTER);
 
@@ -324,16 +341,12 @@ public class PanelDashboard extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
-    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
@@ -352,6 +365,10 @@ public class PanelDashboard extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lPemasukanBulanIni;
+    private javax.swing.JLabel lPengeluaranBulanIni;
+    private javax.swing.JLabel lTotalSaldo;
+    private javax.swing.JLabel lTotalTunggakan;
     private javax.swing.JLabel lblSelamatDatang;
     private javax.swing.JPanel pnlPemasukan;
     private javax.swing.JPanel pnlPengeluaran;

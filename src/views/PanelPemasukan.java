@@ -10,7 +10,7 @@ import java.util.UUID;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import models.Session;
-import static models.Session.idPengguna;
+import models.modelLaporan;
 import models.modelPemasukan;
 
 /**
@@ -26,7 +26,8 @@ public class PanelPemasukan extends javax.swing.JPanel {
         initComponents();
         
         loadTable();
-        tID.setVisible(false);
+        loadTotalPemasukan();
+        loadTotalSaldo();
     }
     
     void reset(){
@@ -59,6 +60,18 @@ public class PanelPemasukan extends javax.swing.JPanel {
         }
         tPemasukan.setModel(tabel);
     }
+    
+    void loadTotalPemasukan(){
+        modelPemasukan pemasukan = new modelPemasukan();
+        int total = pemasukan.totalPemasukan();
+        lblTotal.setText("Total pemasukan Rp " + String.format("%d", total).replace(',', '.'));
+    }
+    
+    void loadTotalSaldo(){
+        modelLaporan laporan = new modelLaporan();
+        int total = laporan.totalSaldo();
+        lblSaldo.setText("Total Saldo Rp " + String.format("%d", total).replace(',', '.'));
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -69,6 +82,7 @@ public class PanelPemasukan extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tID = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         panelHeader = new javax.swing.JPanel();
         panelJudul = new javax.swing.JPanel();
@@ -96,8 +110,8 @@ public class PanelPemasukan extends javax.swing.JPanel {
         tPemasukan = new javax.swing.JTable();
         panelHeaderRiwayat = new javax.swing.JPanel();
         lblRiwayatPengeluaran = new javax.swing.JLabel();
-        lblTotalPengeluaran = new javax.swing.JLabel();
-        tID = new javax.swing.JLabel();
+        lblTotal = new javax.swing.JLabel();
+        lblSaldo = new javax.swing.JLabel();
 
         setLayout(new java.awt.CardLayout());
 
@@ -259,15 +273,23 @@ public class PanelPemasukan extends javax.swing.JPanel {
         lblRiwayatPengeluaran.setPreferredSize(new java.awt.Dimension(300, 28));
         panelHeaderRiwayat.add(lblRiwayatPengeluaran, java.awt.BorderLayout.WEST);
 
-        lblTotalPengeluaran.setBackground(new java.awt.Color(253, 232, 232));
-        lblTotalPengeluaran.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
-        lblTotalPengeluaran.setForeground(new java.awt.Color(48, 151, 77));
-        lblTotalPengeluaran.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblTotalPengeluaran.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-circle-10.png"))); // NOI18N
-        lblTotalPengeluaran.setText("Total Rp 200.000");
-        lblTotalPengeluaran.setPreferredSize(new java.awt.Dimension(150, 28));
-        panelHeaderRiwayat.add(lblTotalPengeluaran, java.awt.BorderLayout.EAST);
-        panelHeaderRiwayat.add(tID, java.awt.BorderLayout.CENTER);
+        lblTotal.setBackground(new java.awt.Color(253, 232, 232));
+        lblTotal.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        lblTotal.setForeground(new java.awt.Color(48, 151, 77));
+        lblTotal.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTotal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-circle-10.png"))); // NOI18N
+        lblTotal.setText("Total Rp 200.000");
+        lblTotal.setPreferredSize(new java.awt.Dimension(250, 28));
+        panelHeaderRiwayat.add(lblTotal, java.awt.BorderLayout.EAST);
+
+        lblSaldo.setBackground(new java.awt.Color(253, 232, 232));
+        lblSaldo.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        lblSaldo.setForeground(new java.awt.Color(48, 151, 77));
+        lblSaldo.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblSaldo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-circle-10.png"))); // NOI18N
+        lblSaldo.setText("Total Rp 200.000");
+        lblSaldo.setPreferredSize(new java.awt.Dimension(250, 28));
+        panelHeaderRiwayat.add(lblSaldo, java.awt.BorderLayout.CENTER);
 
         panelRiwayatPengeluaran.add(panelHeaderRiwayat, java.awt.BorderLayout.NORTH);
 
@@ -297,6 +319,8 @@ public class PanelPemasukan extends javax.swing.JPanel {
         }
         reset();
         loadTable();
+        loadTotalPemasukan();
+        loadTotalSaldo();
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void tPemasukanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPemasukanMouseClicked
@@ -345,6 +369,8 @@ public class PanelPemasukan extends javax.swing.JPanel {
         }
         reset();
         loadTable();
+        loadTotalPemasukan();
+        loadTotalSaldo();
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
@@ -365,7 +391,9 @@ public class PanelPemasukan extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(null, "Data Gagal Dihapus");
         }
         reset();
-        loadTable();                  
+        loadTable(); 
+        loadTotalPemasukan();
+        loadTotalSaldo();
     }//GEN-LAST:event_btnHapusActionPerformed
 
 
@@ -383,9 +411,10 @@ public class PanelPemasukan extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblJudul;
     private javax.swing.JLabel lblRiwayatPengeluaran;
+    private javax.swing.JLabel lblSaldo;
     private javax.swing.JLabel lblSubJudul;
     private javax.swing.JLabel lblTambahPengeluaran;
-    private javax.swing.JLabel lblTotalPengeluaran;
+    private javax.swing.JLabel lblTotal;
     private javax.swing.JPanel panelHeader;
     private javax.swing.JPanel panelHeaderRiwayat;
     private javax.swing.JPanel panelJudul;

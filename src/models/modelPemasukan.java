@@ -18,6 +18,7 @@ import java.util.UUID;
  * @author ASUS
  */
 public class modelPemasukan {
+
     private String idPemasukan, tanggal, keterangan, idPengguna;
     private int nominal;
 
@@ -31,7 +32,7 @@ public class modelPemasukan {
 
     public modelPemasukan() {
     }
-    
+
     public String getIdPemasukan() {
         return idPemasukan;
     }
@@ -71,7 +72,7 @@ public class modelPemasukan {
     public void setNominal(int nominal) {
         this.nominal = nominal;
     }
-    
+
     //CRUD
     //Tambah
     public boolean tambah() {
@@ -142,16 +143,7 @@ public class modelPemasukan {
     public List<modelPemasukan> tampilsemua() {
         List<modelPemasukan> daftar = new ArrayList<>();
 
-        String sql = "SELECT "
-                + "p.id_pemasukan, "
-                + "p.tanggal, "
-                + "u.nama_pengguna, "
-                + "p.nominal, "
-                + "p.keterangan "
-                + "FROM pemasukan p "
-                + "JOIN pengguna u "
-                + "ON p.id_pengguna = u.id_pengguna "
-                + "ORDER BY p.tanggal DESC";
+        String sql = "SELECT * FROM v_pemasukan ORDER BY tanggal DESC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -169,10 +161,28 @@ public class modelPemasukan {
 
                 daftar.add(pemasukan);
             }
-        }catch (SQLException e) {
-            System.out.println( "Gagal menampilkan data pemasukan: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data pemasukan: " + e.getMessage());
         }
 
         return daftar;
     }
+    
+    public int totalPemasukan() {
+        String sql = "SELECT fn_total_pemasukan()";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil total pemasukan" + e.getMessage());
+        }
+        return 0;
+    }
+    
 }

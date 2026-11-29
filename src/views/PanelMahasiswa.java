@@ -21,6 +21,7 @@ public class PanelMahasiswa extends javax.swing.JPanel {
     public PanelMahasiswa() {
         initComponents();
         
+        modelMahasiswa mahasiswa = new modelMahasiswa();
         loadTable();
     }
     
@@ -34,9 +35,12 @@ public class PanelMahasiswa extends javax.swing.JPanel {
         tabel.addColumn("NIM");
         tabel.addColumn("Nama Mahasiswa");
 
+        String kata = txtCari.getText().trim();
         modelMahasiswa mahasiswa = new modelMahasiswa();
-        List<modelMahasiswa> daftar = mahasiswa.tampilsemua();
-
+        List<modelMahasiswa> daftar = kata.isEmpty()
+                ? mahasiswa.tampilsemua()
+                : mahasiswa.cariKata(kata);
+        
         for (int i = 0; i < daftar.size(); i++) {
             String id = daftar.get(i).getNim();
             String nama = daftar.get(i).getNamaMahasiswa();
@@ -65,7 +69,7 @@ public class PanelMahasiswa extends javax.swing.JPanel {
         jButton2 = new javax.swing.JButton();
         jPanel5 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtCari = new javax.swing.JTextField();
         jPanel6 = new javax.swing.JPanel();
         jPanel23 = new javax.swing.JPanel();
         lblSelamatDatang5 = new javax.swing.JLabel();
@@ -137,10 +141,14 @@ public class PanelMahasiswa extends javax.swing.JPanel {
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-magnifying-glass-20.png"))); // NOI18N
 
-        jTextField1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jTextField1.setText("Cari nama/NIM...");
-        jTextField1.setBorder(null);
-        jTextField1.setOpaque(true);
+        txtCari.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtCari.setBorder(null);
+        txtCari.setOpaque(true);
+        txtCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtCariKeyReleased(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -150,7 +158,7 @@ public class PanelMahasiswa extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(12, Short.MAX_VALUE))
         );
         jPanel5Layout.setVerticalGroup(
@@ -159,7 +167,7 @@ public class PanelMahasiswa extends javax.swing.JPanel {
                 .addGap(0, 0, 0)
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -417,6 +425,11 @@ public class PanelMahasiswa extends javax.swing.JPanel {
         loadTable();
     }//GEN-LAST:event_btnHapusActionPerformed
 
+    private void txtCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtCariKeyReleased
+        // TODO add your handling code here:
+        loadTable();
+    }//GEN-LAST:event_txtCariKeyReleased
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnHapus;
@@ -440,11 +453,11 @@ public class PanelMahasiswa extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblSelamatDatang;
     private javax.swing.JLabel lblSelamatDatang5;
     private javax.swing.JTable tMahasiswa;
     private javax.swing.JTextField tNama;
     private javax.swing.JTextField tNim;
+    private javax.swing.JTextField txtCari;
     // End of variables declaration//GEN-END:variables
 }

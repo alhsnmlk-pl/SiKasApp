@@ -4,6 +4,11 @@
  */
 package views;
 
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import models.modelLaporan;
+
 /**
  *
  * @author Al
@@ -15,6 +20,53 @@ public class PanelLaporan extends javax.swing.JPanel {
      */
     public PanelLaporan() {
         initComponents();
+        
+        modelLaporan l = new modelLaporan();
+        l.loadSemua();
+        isiKartu();
+        loadTable(l.tampilsemua());
+        lblJudulRincian.setText("Rincian Transaksi: Keseluruhan");
+    }
+    
+    void loadTable(List<modelLaporan> daftar){
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Tanggal");
+        tabel.addColumn("Jenis");
+        tabel.addColumn("Keterangan");
+        tabel.addColumn("Nominal");
+
+        for (int i = 0; i < daftar.size(); i++) {
+            String tanggal = daftar.get(i).getTanggal();
+            String jenis = daftar.get(i).getJenis();
+            String keterangan = daftar.get(i).getKeterangan();
+            int nominal = daftar.get(i).getJumlah();
+
+            Object[] baris = {tanggal, jenis, keterangan, nominal};
+            tabel.addRow(baris);
+        }
+        tblRincian.setModel(tabel);
+    }
+
+    // untuk menampilkan cardnya jika filernya dipilih
+    private void tampil(java.sql.Date dari, java.sql.Date sampai, String jenis) {
+        modelLaporan laporan = new modelLaporan();
+        laporan.loadPeriode(dari, sampai, jenis);
+
+        lblTotalPemasukan.setText("Rp " + String.format("%,d", laporan.getPemasukanPeriode()).replace(',', '.'));
+        lblTotalPengeluaran.setText("Rp " + String.format("%,d", laporan.getPengeluaranPeriode()).replace(',', '.'));
+        lblSaldoAkhir.setText("Rp " + String.format("%,d", laporan.getSaldoPeriode()).replace(',', '.'));
+
+        loadTable(laporan.tampilFilter(dari, sampai, jenis));
+    }
+
+    // load cardnya saat pertama kali dibuka, jadi tidak ada filter dipilih
+    private void isiKartu() {
+        modelLaporan laporan = new modelLaporan();
+        laporan.loadSemua();
+        
+        lblTotalPemasukan.setText("Rp " + String.format("%,d", laporan.getPemasukanPeriode()).replace(',', '.'));
+        lblTotalPengeluaran.setText("Rp " + String.format("%,d", laporan.getPengeluaranPeriode()).replace(',', '.'));
+        lblSaldoAkhir.setText("Rp " + String.format("%,d", laporan.getSaldoPeriode()).replace(',', '.'));
     }
 
     /**
@@ -57,10 +109,10 @@ public class PanelLaporan extends javax.swing.JPanel {
         jPanel20 = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
-        jDateChooser2 = new com.toedter.calendar.JDateChooser();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jButton1 = new javax.swing.JButton();
+        bDari = new com.toedter.calendar.JDateChooser();
+        bSampai = new com.toedter.calendar.JDateChooser();
+        cJenis = new javax.swing.JComboBox<>();
+        btnTampilkan = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
@@ -69,24 +121,23 @@ public class PanelLaporan extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        lblSelamatDatang1 = new javax.swing.JLabel();
+        lblTotalPemasukan = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jPanel14 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
-        lblSelamatDatang2 = new javax.swing.JLabel();
+        lblTotalPengeluaran = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
-        lblSelamatDatang3 = new javax.swing.JLabel();
+        lblSaldoAkhir = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        lblJudulRincian = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblRincian = new javax.swing.JTable();
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
@@ -126,18 +177,16 @@ public class PanelLaporan extends javax.swing.JPanel {
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addContainerGap(795, Short.MAX_VALUE))
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addComponent(lblSelamatDatang)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                    .addComponent(jLabel1)
+                    .addComponent(lblSelamatDatang))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(lblSelamatDatang)
+                .addGap(0, 0, 0)
                 .addComponent(jLabel1)
                 .addContainerGap(13, Short.MAX_VALUE))
         );
@@ -289,7 +338,7 @@ public class PanelLaporan extends javax.swing.JPanel {
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 6, 6, 6));
         jPanel3.setPreferredSize(new java.awt.Dimension(984, 30));
-        jPanel3.setLayout(new java.awt.GridLayout());
+        jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
         jLabel2.setText("Dari");
         jPanel3.add(jLabel2);
@@ -351,19 +400,19 @@ public class PanelLaporan extends javax.swing.JPanel {
         jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 25, 25));
         jPanel6.setPreferredSize(new java.awt.Dimension(984, 80));
         jPanel6.setLayout(new java.awt.GridLayout(1, 6, 15, 0));
-        jPanel6.add(jDateChooser1);
-        jPanel6.add(jDateChooser2);
+        jPanel6.add(bDari);
+        jPanel6.add(bSampai);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
-        jPanel6.add(jComboBox1);
+        cJenis.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Pemasukan", "Kas", "Pengeluaran" }));
+        cJenis.addActionListener(this::cJenisActionPerformed);
+        jPanel6.add(cJenis);
 
-        jButton1.setBackground(new java.awt.Color(25, 118, 210));
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-search-20.png"))); // NOI18N
-        jButton1.setText("Tampilkan");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jPanel6.add(jButton1);
+        btnTampilkan.setBackground(new java.awt.Color(25, 118, 210));
+        btnTampilkan.setForeground(new java.awt.Color(255, 255, 255));
+        btnTampilkan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-search-20.png"))); // NOI18N
+        btnTampilkan.setText("Tampilkan");
+        btnTampilkan.addActionListener(this::btnTampilkanActionPerformed);
+        jPanel6.add(btnTampilkan);
 
         jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/MingcuteFileExportLine.png"))); // NOI18N
         jButton2.setText("Export");
@@ -395,8 +444,8 @@ public class PanelLaporan extends javax.swing.JPanel {
         jLabel8.setForeground(new java.awt.Color(102, 102, 102));
         jLabel8.setText("Total Pemasukan");
 
-        lblSelamatDatang1.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
-        lblSelamatDatang1.setText("Rp 1.200.000");
+        lblTotalPemasukan.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
+        lblTotalPemasukan.setText("Rp 1.200.000");
 
         javax.swing.GroupLayout jPanel13Layout = new javax.swing.GroupLayout(jPanel13);
         jPanel13.setLayout(jPanel13Layout);
@@ -408,7 +457,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel13Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel8)
-                    .addComponent(lblSelamatDatang1))
+                    .addComponent(lblTotalPemasukan))
                 .addContainerGap(121, Short.MAX_VALUE))
         );
         jPanel13Layout.setVerticalGroup(
@@ -419,7 +468,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                     .addGroup(jPanel13Layout.createSequentialGroup()
                         .addComponent(jLabel8)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblSelamatDatang1))
+                        .addComponent(lblTotalPemasukan))
                     .addComponent(jLabel6))
                 .addGap(29, 29, 29))
         );
@@ -448,8 +497,8 @@ public class PanelLaporan extends javax.swing.JPanel {
         jLabel9.setForeground(new java.awt.Color(102, 102, 102));
         jLabel9.setText("Total Pengeluaran");
 
-        lblSelamatDatang2.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
-        lblSelamatDatang2.setText("Rp 350.000");
+        lblTotalPengeluaran.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
+        lblTotalPengeluaran.setText("Rp 350.000");
 
         javax.swing.GroupLayout jPanel14Layout = new javax.swing.GroupLayout(jPanel14);
         jPanel14.setLayout(jPanel14Layout);
@@ -461,7 +510,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel9)
-                    .addComponent(lblSelamatDatang2))
+                    .addComponent(lblTotalPengeluaran))
                 .addContainerGap(132, Short.MAX_VALUE))
         );
         jPanel14Layout.setVerticalGroup(
@@ -472,7 +521,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                     .addGroup(jPanel14Layout.createSequentialGroup()
                         .addComponent(jLabel9)
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(lblSelamatDatang2))
+                        .addComponent(lblTotalPengeluaran))
                     .addComponent(jLabel5))
                 .addGap(25, 25, 25))
         );
@@ -501,9 +550,9 @@ public class PanelLaporan extends javax.swing.JPanel {
         jLabel10.setForeground(new java.awt.Color(255, 255, 255));
         jLabel10.setText("Saldo Akhir");
 
-        lblSelamatDatang3.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
-        lblSelamatDatang3.setForeground(new java.awt.Color(255, 255, 255));
-        lblSelamatDatang3.setText("Rp 850.000");
+        lblSaldoAkhir.setFont(new java.awt.Font("Plus Jakarta Text", 1, 18)); // NOI18N
+        lblSaldoAkhir.setForeground(new java.awt.Color(255, 255, 255));
+        lblSaldoAkhir.setText("Rp 850.000");
 
         javax.swing.GroupLayout jPanel15Layout = new javax.swing.GroupLayout(jPanel15);
         jPanel15.setLayout(jPanel15Layout);
@@ -515,7 +564,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel10)
-                    .addComponent(lblSelamatDatang3))
+                    .addComponent(lblSaldoAkhir))
                 .addContainerGap(141, Short.MAX_VALUE))
         );
         jPanel15Layout.setVerticalGroup(
@@ -526,7 +575,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                     .addGroup(jPanel15Layout.createSequentialGroup()
                         .addComponent(jLabel10)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lblSelamatDatang3))
+                        .addComponent(lblSaldoAkhir))
                     .addComponent(jLabel7))
                 .addContainerGap(35, Short.MAX_VALUE))
         );
@@ -560,22 +609,15 @@ public class PanelLaporan extends javax.swing.JPanel {
         jPanel18.setBackground(new java.awt.Color(255, 255, 255));
         jPanel18.setLayout(new java.awt.BorderLayout());
 
-        jLabel11.setFont(new java.awt.Font("Plus Jakarta Display", 0, 18)); // NOI18N
-        jLabel11.setText("Rincian Transaksi  -");
-        jLabel11.setMaximumSize(new java.awt.Dimension(200, 60));
-        jLabel11.setMinimumSize(new java.awt.Dimension(43, 60));
-        jLabel11.setPreferredSize(new java.awt.Dimension(160, 60));
-        jPanel18.add(jLabel11, java.awt.BorderLayout.LINE_START);
-
-        jLabel12.setFont(new java.awt.Font("Plus Jakarta Display", 0, 18)); // NOI18N
-        jLabel12.setText("Oktober 2026");
-        jPanel18.add(jLabel12, java.awt.BorderLayout.CENTER);
+        lblJudulRincian.setFont(new java.awt.Font("Plus Jakarta Display", 0, 18)); // NOI18N
+        lblJudulRincian.setText("Oktober 2026");
+        jPanel18.add(lblJudulRincian, java.awt.BorderLayout.CENTER);
 
         jPanel17.add(jPanel18, "card2");
 
         jPanel16.add(jPanel17, java.awt.BorderLayout.PAGE_START);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblRincian.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -586,7 +628,7 @@ public class PanelLaporan extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblRincian);
 
         jPanel16.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -597,13 +639,31 @@ public class PanelLaporan extends javax.swing.JPanel {
         add(jPanel5, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+    private void cJenisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cJenisActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
+    }//GEN-LAST:event_cJenisActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnTampilkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilkanActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+        if (bDari.getDate() == null || bSampai.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Tanggal Dari dan Sampai harus diisi");
+            return;
+        }
+        if (bDari.getDate().after(bSampai.getDate())) {
+            JOptionPane.showMessageDialog(this, "Tanggal Dari tidak boleh lebih besar dari Sampai");
+            return;
+        }
+
+        java.sql.Date dari = new java.sql.Date(bDari.getDate().getTime());
+        java.sql.Date sampai = new java.sql.Date(bSampai.getDate().getTime());
+        String jenis = cJenis.getSelectedItem().toString();
+
+        tampil(dari, sampai, jenis);
+
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd MMM yyyy");
+        lblJudulRincian.setText("Rincian Transaksi: " + f.format(bDari.getDate())
+                + " - " + f.format(bSampai.getDate()));
+    }//GEN-LAST:event_btnTampilkanActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
@@ -615,20 +675,18 @@ public class PanelLaporan extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private com.toedter.calendar.JDateChooser bDari;
+    private com.toedter.calendar.JDateChooser bSampai;
     private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnTampilkan;
     private javax.swing.JButton btnUbah;
+    private javax.swing.JComboBox<String> cJenis;
     private javax.swing.JComboBox<String> cmbKategori;
-    private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
-    private com.toedter.calendar.JDateChooser jDateChooser2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -659,19 +717,20 @@ public class PanelLaporan extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JLabel lblJudulRincian;
     private javax.swing.JLabel lblJumlah;
     private javax.swing.JLabel lblKategori;
     private javax.swing.JLabel lblKeterangan;
+    private javax.swing.JLabel lblSaldoAkhir;
     private javax.swing.JLabel lblSelamatDatang;
-    private javax.swing.JLabel lblSelamatDatang1;
-    private javax.swing.JLabel lblSelamatDatang2;
-    private javax.swing.JLabel lblSelamatDatang3;
     private javax.swing.JLabel lblTambahPengeluaran;
     private javax.swing.JLabel lblTanggal;
+    private javax.swing.JLabel lblTotalPemasukan;
+    private javax.swing.JLabel lblTotalPengeluaran;
     private javax.swing.JPanel panelForm;
     private javax.swing.JPanel panelTambahPengeluaran;
     private javax.swing.JPanel panelTombol;
+    private javax.swing.JTable tblRincian;
     private javax.swing.JTextField txtJumlah;
     private javax.swing.JTextField txtKeterangan;
     private javax.swing.JTextField txtTanggal;

@@ -7,9 +7,13 @@ package views;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.UUID;
+import java.time.LocalDate;
+import java.util.Calendar;
+import javax.swing.table.TableModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import models.Session;
+import models.modelMahasiswa;
 import models.modelPembayaranKas;
 
 /**
@@ -18,26 +22,42 @@ import models.modelPembayaranKas;
  */
 public class PanelKas extends javax.swing.JPanel {
 
+    private boolean siap = false;
+
     /**
      * Creates new form PanelKelas
      */
     public PanelKas() {
         initComponents();
-        
-        loadTable();
-        
-        tID.setVisible(false);
-    }
-    
-    void reset(){
-        tID.setText(null);
-        cMahasiswa.setSelectedItem(null);
-        tJumlahBayar.setText(null);
-        tTanggal.setCalendar(null);
-        cStatus.setSelectedItem(null);
+
+        refresh();
+//            loadKartu();
+        siap = true;
+
+        String periode = new SimpleDateFormat("MMMM yyyy", new java.util.Locale("id", "ID"))
+                .format(tPeriode.getCalendar().getTime());
+        lStatusPembayaran.setText("Status Pembayaran " + periode);
     }
 
-    void loadTable(){
+    private int bulan() {
+        return tPeriode.getCalendar().get(java.util.Calendar.MONTH) + 1;
+    }
+
+    private int tahun() {
+        return tPeriode.getCalendar().get(java.util.Calendar.YEAR);
+    }
+
+    private String rupiah(long angka) {
+        return "Rp " + String.format("%,d", angka).replace(',', '.');
+    }
+
+    void refresh() {
+        loadTable();
+        loadComboMahasiswa();
+        loadKartu();
+    }
+
+    void loadTable() {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("ID Pembayaran");
         tabel.addColumn("Tanggal");
@@ -47,20 +67,59 @@ public class PanelKas extends javax.swing.JPanel {
         tabel.addColumn("Nama Pengguna");
 
         modelPembayaranKas kas = new modelPembayaranKas();
-        List<modelPembayaranKas> daftar = kas.tampilsemua();
+        List<modelPembayaranKas> daftar = kas.tampilsemua(bulan(), tahun());
 
         for (int i = 0; i < daftar.size(); i++) {
             String id = daftar.get(i).getIdPembayaran();
             String tanggal = daftar.get(i).getTanggal();
-            String nama = daftar.get(i).getNim();
+            String nama = daftar.get(i).getNamaMahasiswa();
             int nominal = daftar.get(i).getJumlahBayar();
             String status = daftar.get(i).getStatus();
-            String pengguna = daftar.get(i).getIdPengguna();
+            String pengguna = daftar.get(i).getNamaPengguna();
 
             Object[] baris = {id, tanggal, nama, nominal, status, pengguna};
             tabel.addRow(baris);
         }
         tPembayaranKas.setModel(tabel);
+    }
+
+    void loadKartu() {
+        modelPembayaranKas m = new modelPembayaranKas();
+        m.loadRingkasan(bulan(), tahun());
+
+        lSudahBayar.setText(m.getSudahBayar() + " Dari " + m.getTotalMahasiswa());
+        lBelumBayar.setText(m.getBelumBayar() + " Mahasiswa");
+        lTerkumpul.setText(rupiah(m.getTerkumpul()));
+        lTunggakan.setText(rupiah(m.getTunggakan()));
+    }
+
+    private void loadComboMahasiswa() {
+        cMahasiswa.removeAllItems();
+
+        modelPembayaranKas model = new modelPembayaranKas();
+
+        List<modelMahasiswa> daftar
+                = model.getMahasiswaBelumBayar(bulan(), tahun());
+
+        for (modelMahasiswa mhs : daftar) {
+            cMahasiswa.addItem(mhs);
+        }
+
+        tJumlahBayar.setText("10000");
+    }
+
+    private void pilihMahasiswa(String nama) {
+        for (int i = 0; i < cMahasiswa.getItemCount(); i++) {
+            if (cMahasiswa.getItemAt(i).toString().trim().equalsIgnoreCase(nama.trim())) {
+                cMahasiswa.setSelectedIndex(i);
+                return;
+            }
+        }
+        // tidak ada di combo (sudah lunas), tambahkan sementara
+        modelMahasiswa mhs = new modelMahasiswa();
+        mhs.setNamaMahasiswa(nama);          // sesuaikan dengan setter di modelMahasiswa
+        cMahasiswa.addItem(mhs);
+        cMahasiswa.setSelectedItem(mhs);
     }
 
     /**
@@ -84,16 +143,16 @@ public class PanelKas extends javax.swing.JPanel {
         jPanel10 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lSudahBayar = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
-        jLabel8 = new javax.swing.JLabel();
+        lBelumBayar = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
+        lTerkumpul = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
@@ -114,13 +173,13 @@ public class PanelKas extends javax.swing.JPanel {
         bHapus = new javax.swing.JButton();
         jPanel15 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
-        jLabel16 = new javax.swing.JLabel();
+        lStatusPembayaran = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tPembayaranKas = new javax.swing.JTable();
         jPanel17 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jLabel18 = new javax.swing.JLabel();
-        jLabel19 = new javax.swing.JLabel();
+        lTunggakan = new javax.swing.JLabel();
         btnCetak = new javax.swing.JButton();
 
         setLayout(new java.awt.CardLayout());
@@ -180,8 +239,8 @@ public class PanelKas extends javax.swing.JPanel {
         jLabel5.setForeground(new java.awt.Color(204, 204, 204));
         jLabel5.setText("Sudah Dibayar");
 
-        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel6.setText("24 Dari 32");
+        lSudahBayar.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lSudahBayar.setText("24 Dari 32");
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
@@ -193,7 +252,7 @@ public class PanelKas extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel5)
-                    .addComponent(jLabel6))
+                    .addComponent(lSudahBayar))
                 .addContainerGap(67, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
@@ -204,7 +263,7 @@ public class PanelKas extends javax.swing.JPanel {
                     .addGroup(jPanel10Layout.createSequentialGroup()
                         .addComponent(jLabel5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel6))
+                        .addComponent(lSudahBayar))
                     .addComponent(jLabel2))
                 .addContainerGap(18, Short.MAX_VALUE))
         );
@@ -217,8 +276,8 @@ public class PanelKas extends javax.swing.JPanel {
 
         jPanel11.setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel8.setText("8 Mahasiswa");
+        lBelumBayar.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lBelumBayar.setText("8 Mahasiswa");
 
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Frame 6.png"))); // NOI18N
 
@@ -237,7 +296,7 @@ public class PanelKas extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel7)
-                    .addComponent(jLabel8))
+                    .addComponent(lBelumBayar))
                 .addContainerGap(53, Short.MAX_VALUE))
         );
         jPanel11Layout.setVerticalGroup(
@@ -248,7 +307,7 @@ public class PanelKas extends javax.swing.JPanel {
                     .addGroup(jPanel11Layout.createSequentialGroup()
                         .addComponent(jLabel7)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel8))
+                        .addComponent(lBelumBayar))
                     .addComponent(jLabel3))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
@@ -266,8 +325,8 @@ public class PanelKas extends javax.swing.JPanel {
         jLabel9.setForeground(new java.awt.Color(204, 204, 204));
         jLabel9.setText("Terkumpul Periode ini ");
 
-        jLabel10.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel10.setText("RP 240.000");
+        lTerkumpul.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lTerkumpul.setText("RP 240.000");
 
         jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Frame 7.png"))); // NOI18N
 
@@ -281,7 +340,7 @@ public class PanelKas extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel9)
-                    .addComponent(jLabel10))
+                    .addComponent(lTerkumpul))
                 .addContainerGap(38, Short.MAX_VALUE))
         );
         jPanel12Layout.setVerticalGroup(
@@ -292,7 +351,7 @@ public class PanelKas extends javax.swing.JPanel {
                     .addGroup(jPanel12Layout.createSequentialGroup()
                         .addComponent(jLabel9)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel10))
+                        .addComponent(lTerkumpul))
                     .addComponent(jLabel4))
                 .addGap(15, 15, 15))
         );
@@ -325,7 +384,7 @@ public class PanelKas extends javax.swing.JPanel {
         jLabel14.setForeground(new java.awt.Color(204, 204, 204));
         jLabel14.setText("Jumlah Bayar");
 
-        cMahasiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "202557201002" }));
+        cMahasiswa.addActionListener(this::cMahasiswaActionPerformed);
 
         jLabel15.setForeground(new java.awt.Color(204, 204, 204));
         jLabel15.setText("Tanggal Bayar ");
@@ -443,10 +502,10 @@ public class PanelKas extends javax.swing.JPanel {
         jPanel16.setBackground(new java.awt.Color(255, 255, 255));
         jPanel16.setLayout(new java.awt.BorderLayout());
 
-        jLabel16.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel16.setText("Status  Pembayaran Okt 2026");
-        jLabel16.setPreferredSize(new java.awt.Dimension(50, 50));
-        jPanel16.add(jLabel16, java.awt.BorderLayout.PAGE_START);
+        lStatusPembayaran.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lStatusPembayaran.setText("Status  Pembayaran Okt 2026");
+        lStatusPembayaran.setPreferredSize(new java.awt.Dimension(50, 50));
+        jPanel16.add(lStatusPembayaran, java.awt.BorderLayout.PAGE_START);
 
         tPembayaranKas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -481,14 +540,14 @@ public class PanelKas extends javax.swing.JPanel {
 
         jLabel17.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel17.setForeground(new java.awt.Color(204, 204, 204));
-        jLabel17.setText("Total Tunggaakan Periode ini ");
+        jLabel17.setText("Total Tunggakan Periode ini ");
 
         jLabel18.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Frame 6.png"))); // NOI18N
 
-        jLabel19.setBackground(new java.awt.Color(255, 51, 51));
-        jLabel19.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel19.setForeground(new java.awt.Color(255, 0, 0));
-        jLabel19.setText("RP 80.000");
+        lTunggakan.setBackground(new java.awt.Color(255, 51, 51));
+        lTunggakan.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lTunggakan.setForeground(new java.awt.Color(255, 0, 0));
+        lTunggakan.setText("RP 80.000");
 
         btnCetak.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCetak.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/HumbleiconsPrint (1).png"))); // NOI18N
@@ -504,8 +563,8 @@ public class PanelKas extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel17Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel17)
-                    .addComponent(jLabel19))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 299, Short.MAX_VALUE)
+                    .addComponent(lTunggakan))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 305, Short.MAX_VALUE)
                 .addComponent(btnCetak, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(21, 21, 21))
         );
@@ -518,7 +577,7 @@ public class PanelKas extends javax.swing.JPanel {
                     .addGroup(jPanel17Layout.createSequentialGroup()
                         .addComponent(jLabel17)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel19))
+                        .addComponent(lTunggakan))
                     .addComponent(jLabel18))
                 .addContainerGap())
         );
@@ -532,11 +591,45 @@ public class PanelKas extends javax.swing.JPanel {
 
     private void btnBayarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBayarActionPerformed
         // TODO add your handling code here:
+        modelMahasiswa mahasiswa = (modelMahasiswa) cMahasiswa.getSelectedItem();
+
+        if (mahasiswa == null) {
+            JOptionPane.showMessageDialog(this, "Pilih mahasiswa terlebih dahulu!");
+            return;
+        }
+
+        int jumlahBayar;
+
+        try {
+            jumlahBayar = Integer.parseInt(tJumlahBayar.getText());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah pembayaran tidak valid!");
+            return;
+        }
+
+        modelPembayaranKas model = new modelPembayaranKas();
+
+        int totalBayar = model.getTotalBayar(
+                mahasiswa.getNim(),
+                bulan(),
+                tahun()
+        );
+
+        int tarif = model.getTarifKas();
+        int kekurangan = tarif - totalBayar;
+
+        if (jumlahBayar <= 0 || jumlahBayar > kekurangan) {
+            JOptionPane.showMessageDialog(this,
+                    "Pembayaran tidak boleh melebihi kekurangan Rp"
+                    + kekurangan);
+            return;
+        }
+
         String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
         modelPembayaranKas kas = new modelPembayaranKas(
                 UUID.randomUUID().toString(),
                 tanggal,
-                cMahasiswa.getSelectedItem().toString(),
+                mahasiswa.getNim(),
                 Integer.parseInt(tJumlahBayar.getText()),
                 cStatus.getSelectedItem().toString(),
                 Session.idPengguna
@@ -548,13 +641,23 @@ public class PanelKas extends javax.swing.JPanel {
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Disimpan");
         }
-        reset();
-        loadTable();
+        refresh();
     }//GEN-LAST:event_btnBayarActionPerformed
 
     private void tPeriodePropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tPeriodePropertyChange
         // TODO add your handling code here:
-        loadTable();
+        if ("calendar".equals(evt.getPropertyName())) {
+
+            refresh();
+            loadKartu();
+
+            String periode = new SimpleDateFormat(
+                    "MMMM yyyy",
+                    new java.util.Locale("id", "ID")
+            ).format(tPeriode.getCalendar().getTime());
+
+            lStatusPembayaran.setText("Status Pembayaran " + periode);
+        }
     }//GEN-LAST:event_tPeriodePropertyChange
 
     private void tPembayaranKasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPembayaranKasMouseClicked
@@ -569,7 +672,7 @@ public class PanelKas extends javax.swing.JPanel {
         String pengguna = tPembayaranKas.getValueAt(baris, 5).toString();
 
         tID.setText(id);
-        
+
         if (tanggal != null && !tanggal.isEmpty()) {
             try {
                 tTanggal.setDate(java.sql.Date.valueOf(tanggal));
@@ -580,21 +683,56 @@ public class PanelKas extends javax.swing.JPanel {
         } else {
             tTanggal.setDate(null);
         }
-        
-        cMahasiswa.setSelectedItem(nama);
+
+        pilihMahasiswa(nama);
         tJumlahBayar.setText(jumlah);
+        cMahasiswa.setSelectedItem(nama);
         cStatus.setSelectedItem(status);
     }//GEN-LAST:event_tPembayaranKasMouseClicked
 
     private void bUbah1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbah1ActionPerformed
         // TODO add your handling code here:
+        modelMahasiswa mahasiswa = (modelMahasiswa) cMahasiswa.getSelectedItem();
+
+        if (mahasiswa == null) {
+            JOptionPane.showMessageDialog(this, "Pilih mahasiswa terlebih dahulu!");
+            return;
+        }
+
+        int jumlahBayar;
+
+        try {
+            jumlahBayar = Integer.parseInt(tJumlahBayar.getText());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah pembayaran tidak valid!");
+            return;
+        }
+
+        modelPembayaranKas model = new modelPembayaranKas();
+
+        int totalBayar = model.getTotalBayar(
+                mahasiswa.getNim(),
+                bulan(),
+                tahun()
+        );
+
+        int tarif = model.getTarifKas();
+        int kekurangan = tarif - totalBayar;
+
+        if (jumlahBayar <= 0 || jumlahBayar > kekurangan) {
+            JOptionPane.showMessageDialog(this,
+                    "Pembayaran tidak boleh melebihi kekurangan Rp"
+                    + kekurangan);
+            return;
+        }
+
         String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
         modelPembayaranKas kas = new modelPembayaranKas(
-                tID.getText(),
                 tanggal,
-                cMahasiswa.getSelectedItem().toString(),
+                mahasiswa.getNim(),
                 Integer.parseInt(tJumlahBayar.getText()),
                 cStatus.getSelectedItem().toString(),
+                Session.idPengguna,
                 tID.getText()
         );
 
@@ -604,8 +742,7 @@ public class PanelKas extends javax.swing.JPanel {
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
         }
-        reset();
-        loadTable();
+        refresh();
     }//GEN-LAST:event_bUbah1ActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
@@ -626,9 +763,33 @@ public class PanelKas extends javax.swing.JPanel {
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Dihapus");
         }
-        reset();
-        loadTable(); 
+        loadTable();
     }//GEN-LAST:event_bHapusActionPerformed
+
+    private void cMahasiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cMahasiswaActionPerformed
+        // TODO add your handling code here:
+        modelMahasiswa mahasiswa
+                = (modelMahasiswa) cMahasiswa.getSelectedItem();
+
+        if (mahasiswa == null) {
+            return;
+        }
+
+        modelPembayaranKas model = new modelPembayaranKas();
+
+        int totalBayar = model.getTotalBayar(
+                mahasiswa.getNim(),
+                bulan(),
+                tahun()
+        );
+
+        int tarif = model.getTarifKas();
+        int kekurangan = tarif - totalBayar;
+
+        tJumlahBayar.setText(String.valueOf(kekurangan));
+
+        tJumlahBayar.setText(String.valueOf(kekurangan));
+    }//GEN-LAST:event_cMahasiswaActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -636,27 +797,22 @@ public class PanelKas extends javax.swing.JPanel {
     private javax.swing.JButton bUbah1;
     private javax.swing.JButton btnBayar;
     private javax.swing.JButton btnCetak;
-    private javax.swing.JComboBox<String> cMahasiswa;
+    private javax.swing.JComboBox<modelMahasiswa> cMahasiswa;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
@@ -676,6 +832,11 @@ public class PanelKas extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lBelumBayar;
+    private javax.swing.JLabel lStatusPembayaran;
+    private javax.swing.JLabel lSudahBayar;
+    private javax.swing.JLabel lTerkumpul;
+    private javax.swing.JLabel lTunggakan;
     private javax.swing.JLabel lblSelamatDatang;
     private javax.swing.JLabel tID;
     private javax.swing.JTextField tJumlahBayar;

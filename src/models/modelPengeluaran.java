@@ -7,6 +7,7 @@ package models;
 import config.koneksi;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ public class modelPengeluaran {
 
     private String idPengeluaran, tanggal, keterangan, idPengguna;
     private int nominal;
+    private String pesanError = "";
 
     public modelPengeluaran(String idPengeluaran, String tanggal, String idPengguna, int nominal, String keterangan) {
         this.idPengeluaran = idPengeluaran;
@@ -73,52 +75,157 @@ public class modelPengeluaran {
         this.nominal = nominal;
     }
 
+    public String getPesanError() {
+        return pesanError;
+    }
+
     //CRUD
-    //Tambah
     public boolean tambah() {
-        String sql = "INSERT INTO pengeluaran "
-                + "(id_pengeluaran, tanggal, id_pengguna, nominal, keterangan) "
-                + "VALUES (?, ?, ?, ?, ?)";
-
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);                       // mulai transaction
 
-            ps.setString(1, idPengeluaran);
-            ps.setString(2, tanggal);
-            ps.setString(3, idPengguna);
-            ps.setInt(4, nominal);
-            ps.setString(5, keterangan);
+            try (Statement st = conn.createStatement()) {
+                st.execute("LOCK TABLES pengeluaran WRITE, "
+                        + "pemasukan READ, pembayaran_kas READ");
+            }
 
-            return ps.executeUpdate() > 0;
+            // cek saldo
+            long saldo = 0;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT fn_saldo()"); ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    saldo = rs.getLong(1);
+                }
+            }
+
+            if (nominal > saldo) {
+                conn.rollback();
+                pesanError = "Saldo tidak cukup. Saldo saat ini: Rp "
+                        + String.format("%,d", saldo).replace(',', '.');
+                return false;
+            }
+
+            // simpan
+            String sql = "INSERT INTO pengeluaran "
+                    + "(id_pengeluaran, tanggal, id_pengguna, nominal, keterangan) "
+                    + "VALUES (?, ?, ?, ?, ?)";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idPengeluaran);
+                ps.setString(2, tanggal);
+                ps.setString(3, idPengguna);
+                ps.setInt(4, nominal);
+                ps.setString(5, keterangan);
+                ps.executeUpdate();
+            }
+
+            conn.commit();                                   // commit dulu
+            return true;
+
         } catch (SQLException e) {
-
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ex) {
+            }
+            pesanError = "Gagal menyimpan: " + e.getMessage();
             return false;
+
+        } finally {
+            if (conn != null) {
+                try (Statement st = conn.createStatement()) {
+                    st.execute("UNLOCK TABLES");             // lepas kunci setelah commit/rollback
+                } catch (SQLException e) {
+                }
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                }
+            }
         }
     }
-    
-    //ubah
+
     public boolean ubah() {
-        String sql = "UPDATE pengeluaran SET "
-                + "tanggal = ?, id_pengguna = ?, nominal = ?, keterangan = ? "
-                + "WHERE id_pengeluaran = ?";
-
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);                       // mulai transaction
 
-            ps.setString(1, tanggal);
-            ps.setString(2, idPengguna);
-            ps.setInt(3, nominal);
-            ps.setString(4, keterangan);
-            ps.setString(5, idPengeluaran);
+            try (Statement st = conn.createStatement()) {
+                st.execute("LOCK TABLES pengeluaran WRITE, "
+                        + "pemasukan READ, pembayaran_kas READ");
+            }
 
-            return ps.executeUpdate() > 0;
+            // ambil nominal lama
+            long nominalLama = 0;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT nominal FROM pengeluaran WHERE id_pengeluaran = ?")) {
+                ps.setString(1, idPengeluaran);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        pesanError = "Data tidak ditemukan";
+                        return false;
+                    }
+                    nominalLama = rs.getLong(1);
+                }
+            }
+
+            // saldo tersedia = saldo sekarang + nominal lama
+            long saldo = 0;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT fn_saldo()"); ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    saldo = rs.getLong(1);
+                }
+            }
+            long tersedia = saldo + nominalLama;
+
+            if (nominal > tersedia) {
+                conn.rollback();
+                pesanError = "Saldo tidak cukup. Saldo tersedia: Rp "
+                        + String.format("%,d", tersedia).replace(',', '.');
+                return false;
+            }
+
+            // update
+            String sql = "UPDATE pengeluaran SET tanggal = ?, nominal = ?, keterangan = ? "
+                    + "WHERE id_pengeluaran = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, tanggal);
+                ps.setInt(2, nominal);
+                ps.setString(3, keterangan);
+                ps.setString(4, idPengeluaran);
+                ps.executeUpdate();
+            }
+
+            conn.commit();
+            return true;
+
         } catch (SQLException e) {
-
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ex) {
+            }
+            pesanError = "Gagal mengubah: " + e.getMessage();
             return false;
-        }
 
+        } finally {
+            if (conn != null) {
+                try (Statement st = conn.createStatement()) {
+                    st.execute("UNLOCK TABLES");
+                } catch (SQLException e) {
+                }
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                }
+            }
+        }
     }
 
     //Hapus
@@ -139,20 +246,11 @@ public class modelPengeluaran {
 
     }
 
-    //untuk menampilkan
+    //untuk menampilkan   
     public List<modelPengeluaran> tampilsemua() {
         List<modelPengeluaran> daftar = new ArrayList<>();
 
-        String sql = "SELECT "
-                + "p.id_pengeluaran, "
-                + "p.tanggal, "
-                + "u.nama_pengguna, "
-                + "p.nominal, "
-                + "p.keterangan "
-                + "FROM pengeluaran p "
-                + "JOIN pengguna u "
-                + "ON p.id_pengguna = u.id_pengguna "
-                + "ORDER BY p.tanggal DESC";
+        String sql = "SELECT * FROM v_pengeluaran ORDER BY tanggal DESC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -160,7 +258,7 @@ public class modelPengeluaran {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                modelPengeluaran pemasukan = new modelPengeluaran(
+                modelPengeluaran pengeluaran = new modelPengeluaran(
                         rs.getString("id_pengeluaran"),
                         rs.getString("tanggal"),
                         rs.getString("nama_pengguna"),
@@ -168,13 +266,30 @@ public class modelPengeluaran {
                         rs.getString("keterangan")
                 );
 
-                daftar.add(pemasukan);
+                daftar.add(pengeluaran);
             }
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan data pengeluaran: " + e.getMessage());
         }
 
         return daftar;
+    }
+    
+    public int totalPengeluaran() {
+        String sql = "SELECT fn_total_pengeluaran()";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil total pengeluaran" + e.getMessage());
+        }
+        return 0;
     }
 
 }
