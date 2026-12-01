@@ -144,9 +144,14 @@ public class modelPembayaranKas {
             ps.setString(5, idPengguna);
             ps.setString(6, idPembayaran);
 
+            int hasil = ps.executeUpdate();
+
+            System.out.println("ID Pembayaran: " + idPembayaran);
+            System.out.println("Jumlah data yang diubah: " + hasil);
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-
+            e.printStackTrace();
             return false;
         }
 
@@ -294,8 +299,6 @@ public class modelPembayaranKas {
 
         return daftar;
     }
-    
-    
 
     public int getSudahBayar() {
         return sudahBayar;

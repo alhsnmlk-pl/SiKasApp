@@ -475,7 +475,7 @@
                                               </Group>
                                               <Group type="103" alignment="1" groupAlignment="0" max="-2" attributes="0">
                                                   <Group type="102" attributes="0">
-                                                      <Component id="bUbah1" min="-2" pref="129" max="-2" attributes="0"/>
+                                                      <Component id="bUbah" min="-2" pref="129" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                       <Component id="bHapus" min="-2" pref="130" max="-2" attributes="0"/>
                                                   </Group>
@@ -527,7 +527,7 @@
                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                       <Group type="103" groupAlignment="3" attributes="0">
                                           <Component id="bHapus" alignment="3" pref="38" max="32767" attributes="0"/>
-                                          <Component id="bUbah1" alignment="3" max="32767" attributes="0"/>
+                                          <Component id="bUbah" alignment="3" max="32767" attributes="0"/>
                                       </Group>
                                       <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
                                   </Group>
@@ -633,7 +633,7 @@
                                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
                               </AuxValues>
                             </Component>
-                            <Component class="javax.swing.JButton" name="bUbah1">
+                            <Component class="javax.swing.JButton" name="bUbah">
                               <Properties>
                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                   <Font name="Segoe UI" size="18" style="0"/>
@@ -644,7 +644,7 @@
                                 <Property name="text" type="java.lang.String" value="Ubah"/>
                               </Properties>
                               <Events>
-                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bUbah1ActionPerformed"/>
+                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bUbahActionPerformed"/>
                               </Events>
                             </Component>
                             <Component class="javax.swing.JButton" name="bHapus">

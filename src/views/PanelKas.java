@@ -169,7 +169,7 @@ public class PanelKas extends javax.swing.JPanel {
         btnBayar = new javax.swing.JButton();
         jLabel20 = new javax.swing.JLabel();
         cStatus = new javax.swing.JComboBox<>();
-        bUbah1 = new javax.swing.JButton();
+        bUbah = new javax.swing.JButton();
         bHapus = new javax.swing.JButton();
         jPanel15 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
@@ -401,10 +401,10 @@ public class PanelKas extends javax.swing.JPanel {
 
         cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "lunas", "cicil" }));
 
-        bUbah1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        bUbah1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/BoxiconsPencil.png"))); // NOI18N
-        bUbah1.setText("Ubah");
-        bUbah1.addActionListener(this::bUbah1ActionPerformed);
+        bUbah.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        bUbah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/BoxiconsPencil.png"))); // NOI18N
+        bUbah.setText("Ubah");
+        bUbah.addActionListener(this::bUbahActionPerformed);
 
         bHapus.setBackground(new java.awt.Color(255, 204, 204));
         bHapus.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
@@ -445,7 +445,7 @@ public class PanelKas extends javax.swing.JPanel {
                                         .addComponent(jLabel20, javax.swing.GroupLayout.Alignment.LEADING)))))
                         .addGroup(jPanel14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(jPanel14Layout.createSequentialGroup()
-                                .addComponent(bUbah1, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(btnBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -488,7 +488,7 @@ public class PanelKas extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bHapus, javax.swing.GroupLayout.DEFAULT_SIZE, 38, Short.MAX_VALUE)
-                    .addComponent(bUbah1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(bUbah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(15, 15, 15))
         );
 
@@ -690,7 +690,7 @@ public class PanelKas extends javax.swing.JPanel {
         cStatus.setSelectedItem(status);
     }//GEN-LAST:event_tPembayaranKasMouseClicked
 
-    private void bUbah1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbah1ActionPerformed
+    private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
         modelMahasiswa mahasiswa = (modelMahasiswa) cMahasiswa.getSelectedItem();
 
@@ -710,40 +710,56 @@ public class PanelKas extends javax.swing.JPanel {
 
         modelPembayaranKas model = new modelPembayaranKas();
 
+        // Total pembayaran mahasiswa pada periode tersebut
         int totalBayar = model.getTotalBayar(
                 mahasiswa.getNim(),
                 bulan(),
                 tahun()
         );
 
-        int tarif = model.getTarifKas();
-        int kekurangan = tarif - totalBayar;
+        // Ambil nominal pembayaran lama yang sedang diedit
+        int baris = tPembayaranKas.getSelectedRow();
 
-        if (jumlahBayar <= 0 || jumlahBayar > kekurangan) {
+        if (baris == -1) {
             JOptionPane.showMessageDialog(this,
-                    "Pembayaran tidak boleh melebihi kekurangan Rp"
-                    + kekurangan);
+                    "Pilih data pembayaran yang ingin diubah!");
             return;
         }
 
-        String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
-        modelPembayaranKas kas = new modelPembayaranKas(
-                tanggal,
-                mahasiswa.getNim(),
-                Integer.parseInt(tJumlahBayar.getText()),
-                cStatus.getSelectedItem().toString(),
-                Session.idPengguna,
-                tID.getText()
+        int pembayaranLama = Integer.parseInt(
+                tPembayaranKas.getValueAt(baris, 3).toString()
         );
 
-        boolean ubah = kas.ubah();
-        if (ubah == true) {
-            JOptionPane.showMessageDialog(null, "Data Berhasil Diubah");
-        } else {
-            JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
+        // Keluarkan pembayaran lama dari total
+        int totalSelainDataLama = totalBayar - pembayaranLama;
+
+        int tarif = model.getTarifKas();
+        int kekurangan = tarif - totalSelainDataLama;
+
+        if (jumlahBayar <= 0 || jumlahBayar > kekurangan) {
+            JOptionPane.showMessageDialog(this,
+                    "Pembayaran melebihi kekurangan Rp" + kekurangan);
+            return;
         }
-        refresh();
-    }//GEN-LAST:event_bUbah1ActionPerformed
+
+//        String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tTanggal.getDate());
+//        modelPembayaranKas kas = new modelPembayaranKas(
+//                tanggal,
+//                mahasiswa.getNim(),
+//                Integer.parseInt(tJumlahBayar.getText()),
+//                cStatus.getSelectedItem().toString(),
+//                Session.idPengguna,
+//                tID.getText()
+//        );
+//
+//        boolean ubah = kas.ubah();
+//        if (ubah == true) {
+//            JOptionPane.showMessageDialog(null, "Data Berhasil Diubah");
+//        } else {
+//            JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
+//        }
+//        refresh();
+    }//GEN-LAST:event_bUbahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
@@ -794,7 +810,7 @@ public class PanelKas extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bHapus;
-    private javax.swing.JButton bUbah1;
+    private javax.swing.JButton bUbah;
     private javax.swing.JButton btnBayar;
     private javax.swing.JButton btnCetak;
     private javax.swing.JComboBox<modelMahasiswa> cMahasiswa;

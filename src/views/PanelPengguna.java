@@ -9,6 +9,7 @@ import java.util.UUID;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import models.modelPengguna;
+import java.sql.*;
 
 /**
  *
@@ -23,11 +24,12 @@ public class PanelPengguna extends javax.swing.JPanel {
         initComponents();
 
         loadTable();
-        
+
         tID.setVisible(false);
+        txtCari.putClientProperty("JTextField.placeholderText", "Cari");
     }
-    
-    void reset(){
+
+    void reset() {
         tID.setText(null);
         tNama.setText(null);
         cRole.setSelectedItem(null);
@@ -75,7 +77,7 @@ public class PanelPengguna extends javax.swing.JPanel {
         jButton2 = new javax.swing.JButton();
         jPanel5 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtCari = new javax.swing.JTextField();
         tID = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel23 = new javax.swing.JPanel();
@@ -158,10 +160,14 @@ public class PanelPengguna extends javax.swing.JPanel {
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-magnifying-glass-20.png"))); // NOI18N
 
-        jTextField1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jTextField1.setText("Cari nama pengguna...");
-        jTextField1.setBorder(null);
-        jTextField1.setOpaque(true);
+        txtCari.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtCari.setBorder(null);
+        txtCari.setOpaque(true);
+        txtCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtCariKeyReleased(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -171,7 +177,7 @@ public class PanelPengguna extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(12, Short.MAX_VALUE))
         );
         jPanel5Layout.setVerticalGroup(
@@ -180,7 +186,7 @@ public class PanelPengguna extends javax.swing.JPanel {
                 .addGap(0, 0, 0)
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -518,6 +524,34 @@ public class PanelPengguna extends javax.swing.JPanel {
         loadTable();
     }//GEN-LAST:event_bHapusActionPerformed
 
+    private void txtCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtCariKeyReleased
+        // TODO add your handling code here:
+        try {
+            modelPengguna mp = new modelPengguna();
+
+            ResultSet rs = mp.cariPengguna(txtCari.getText());
+
+            DefaultTableModel dtm
+                    = (DefaultTableModel) tPengguna.getModel();
+
+            dtm.setRowCount(0);
+
+            while (rs.next()) {
+                dtm.addRow(new Object[]{
+                    rs.getString("id_pengguna"),
+                    rs.getString("nama_pengguna"),
+                    rs.getString("username"),
+                    rs.getString("role")
+                });
+            }
+
+            rs.close();
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }//GEN-LAST:event_txtCariKeyReleased
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bHapus;
@@ -549,7 +583,6 @@ public class PanelPengguna extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblSelamatDatang;
     private javax.swing.JLabel lblSelamatDatang5;
     private javax.swing.JLabel tID;
@@ -557,5 +590,6 @@ public class PanelPengguna extends javax.swing.JPanel {
     private javax.swing.JPasswordField tPassword;
     private javax.swing.JTable tPengguna;
     private javax.swing.JTextField tUsername;
+    private javax.swing.JTextField txtCari;
     // End of variables declaration//GEN-END:variables
 }

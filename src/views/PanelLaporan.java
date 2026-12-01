@@ -7,6 +7,7 @@ package views;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import models.Session;
 import models.modelLaporan;
 
 /**
@@ -20,15 +21,15 @@ public class PanelLaporan extends javax.swing.JPanel {
      */
     public PanelLaporan() {
         initComponents();
-        
+
         modelLaporan l = new modelLaporan();
         l.loadSemua();
         isiKartu();
         loadTable(l.tampilsemua());
         lblJudulRincian.setText("Rincian Transaksi: Keseluruhan");
     }
-    
-    void loadTable(List<modelLaporan> daftar){
+
+    void loadTable(List<modelLaporan> daftar) {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Tanggal");
         tabel.addColumn("Jenis");
@@ -63,10 +64,52 @@ public class PanelLaporan extends javax.swing.JPanel {
     private void isiKartu() {
         modelLaporan laporan = new modelLaporan();
         laporan.loadSemua();
-        
+
         lblTotalPemasukan.setText("Rp " + String.format("%,d", laporan.getPemasukanPeriode()).replace(',', '.'));
         lblTotalPengeluaran.setText("Rp " + String.format("%,d", laporan.getPengeluaranPeriode()).replace(',', '.'));
         lblSaldoAkhir.setText("Rp " + String.format("%,d", laporan.getSaldoPeriode()).replace(',', '.'));
+    }
+
+    private void exportLaporan(boolean pdf) {
+        java.util.Date d1 = bDari.getDate();
+        java.util.Date d2 = bSampai.getDate();
+
+        if ((d1 == null) != (d2 == null)) {
+            JOptionPane.showMessageDialog(this,
+                    "Isi tanggal Dari dan Sampai, atau kosongkan keduanya untuk mencetak semua.");
+            return;
+        }
+
+        String jenis = cJenis.getSelectedItem().toString();
+        java.sql.Date dari = null;
+        java.sql.Date sampai = null;
+
+        if (d1 == null) {
+            // tanpa filter tanggal: yang dicetak selalu semua jenis
+            if (!jenis.equals("Semua")) {
+                int pilih = JOptionPane.showConfirmDialog(this,
+                        "Tanggal kosong, jadi yang dicetak adalah SEMUA jenis transaksi.\n"
+                        + "Untuk jenis \"" + jenis + "\" saja, isi tanggal Dari dan Sampai.\n\n"
+                        + "Lanjutkan cetak semua?",
+                        "Konfirmasi", JOptionPane.YES_NO_OPTION);
+                if (pilih != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
+        } else {
+            if (d1.after(d2)) {
+                JOptionPane.showMessageDialog(this, "Tanggal Dari tidak boleh lebih besar dari Sampai");
+                return;
+            }
+            dari = new java.sql.Date(d1.getTime());
+            sampai = new java.sql.Date(d2.getTime());
+        }
+
+        if (pdf) {
+            helper.ExportLaporan.exportPdf(this, dari, sampai, jenis, "Rohman");
+        } else {
+            helper.ExportLaporan.exportExcel(this, dari, sampai, jenis, "Rohman");
+        }
     }
 
     /**
@@ -113,8 +156,8 @@ public class PanelLaporan extends javax.swing.JPanel {
         bSampai = new com.toedter.calendar.JDateChooser();
         cJenis = new javax.swing.JComboBox<>();
         btnTampilkan = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        btnExportExcell = new javax.swing.JButton();
+        btnExportPdf = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
@@ -414,15 +457,15 @@ public class PanelLaporan extends javax.swing.JPanel {
         btnTampilkan.addActionListener(this::btnTampilkanActionPerformed);
         jPanel6.add(btnTampilkan);
 
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/MingcuteFileExportLine.png"))); // NOI18N
-        jButton2.setText("Export");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
-        jPanel6.add(jButton2);
+        btnExportExcell.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/MingcuteFileExportLine.png"))); // NOI18N
+        btnExportExcell.setText("Excell");
+        btnExportExcell.addActionListener(this::btnExportExcellActionPerformed);
+        jPanel6.add(btnExportExcell);
 
-        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/PrimePrint.png"))); // NOI18N
-        jButton3.setText("Cetak");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
-        jPanel6.add(jButton3);
+        btnExportPdf.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/PrimePrint.png"))); // NOI18N
+        btnExportPdf.setText("Cetak PDF");
+        btnExportPdf.addActionListener(this::btnExportPdfActionPerformed);
+        jPanel6.add(btnExportPdf);
 
         jPanel2.add(jPanel6, java.awt.BorderLayout.CENTER);
 
@@ -665,26 +708,28 @@ public class PanelLaporan extends javax.swing.JPanel {
                 + " - " + f.format(bSampai.getDate()));
     }//GEN-LAST:event_btnTampilkanActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportPdfActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton3ActionPerformed
+        exportLaporan(true);
+    }//GEN-LAST:event_btnExportPdfActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnExportExcellActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportExcellActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+        exportLaporan(false);
+    }//GEN-LAST:event_btnExportExcellActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private com.toedter.calendar.JDateChooser bDari;
     private com.toedter.calendar.JDateChooser bSampai;
+    private javax.swing.JButton btnExportExcell;
+    private javax.swing.JButton btnExportPdf;
     private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnTampilkan;
     private javax.swing.JButton btnUbah;
     private javax.swing.JComboBox<String> cJenis;
     private javax.swing.JComboBox<String> cmbKategori;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;

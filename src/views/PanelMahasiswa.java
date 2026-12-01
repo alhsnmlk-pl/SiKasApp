@@ -23,6 +23,8 @@ public class PanelMahasiswa extends javax.swing.JPanel {
         
         modelMahasiswa mahasiswa = new modelMahasiswa();
         loadTable();
+        
+        txtCari.putClientProperty("JTextField.placeholderText", "Cari");
     }
     
     void reset(){

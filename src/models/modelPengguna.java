@@ -1,4 +1,4 @@
-  /*
+/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -166,7 +166,6 @@ public class modelPengguna {
         Session.role = null;
         Session.password = null;
     }
-    
 
     //Hapus
     public boolean hapus() {
@@ -213,5 +212,16 @@ public class modelPengguna {
         }
 
         return daftar;
+    }
+
+    //method cari pengguna
+    public ResultSet cariPengguna(String keyword) throws SQLException {
+        String sql = "SELECT * FROM pengguna WHERE nama_pengguna LIKE ?";
+
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, keyword + "%");
+
+        return ps.executeQuery();
     }
 }
